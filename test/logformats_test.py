@@ -1681,6 +1681,15 @@ class TestCsvFileFormat(ReaderWriterTest):
             adds_default_channel=None,
         )
 
+    def test_empty_file_closes_reader(self):
+        Path(self.test_file_name).write_text("", encoding="utf-8")
+        reader = self.reader_constructor(self.test_file_name)
+        try:
+            self.assertEqual(list(reader), [])
+            self.assertTrue(reader.file.closed)
+        finally:
+            reader.stop()
+
 
 @unittest.skipIf(asammdf is None, "MF4 is unavailable")
 class MF4ImportTest(unittest.TestCase):
